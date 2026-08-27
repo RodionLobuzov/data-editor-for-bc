@@ -11,9 +11,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 # Make dotnet / al available whether or not they are already on PATH.
-export DOTNET_ROOT="${DOTNET_ROOT:-/usr/share/dotnet}"
-[ -d "$HOME/.dotnet" ] && DOTNET_ROOT="$HOME/.dotnet"
-export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:/usr/local/dotnet-tools:$HOME/.dotnet/tools:$PATH"
+export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
+export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 
 SYM_DIR="$REPO_ROOT/.alpackages"
@@ -27,8 +26,7 @@ fi
 
 # Locate the analyzer DLLs shipped with the AL tools so the project ruleset is
 # enforced (CodeCop + UICop + PerTenantExtensionCop, matching an AL-Go PTE build).
-AL_CMD="$(command -v al || true)"
-ANALYZER_DLL="$(find /usr/local/dotnet-tools "$HOME/.dotnet/tools" -name 'Microsoft.Dynamics.Nav.CodeCop.dll' 2>/dev/null | head -1 || true)"
+ANALYZER_DLL="$(find "$HOME/.dotnet/tools" -name 'Microsoft.Dynamics.Nav.CodeCop.dll' 2>/dev/null | head -1 || true)"
 ANALYZER_ARGS=()
 if [ -n "$ANALYZER_DLL" ]; then
     ANALYZER_DIR="$(dirname "$ANALYZER_DLL")"

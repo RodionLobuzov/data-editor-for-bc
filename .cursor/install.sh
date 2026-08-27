@@ -17,11 +17,25 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 # ----------------------------------------------------------------------------
-# 0. Tooling on PATH (works both with the Dockerfile toolchain and a bare VM).
+# 0. Tooling on PATH.
 # ----------------------------------------------------------------------------
-export DOTNET_ROOT="${DOTNET_ROOT:-/usr/share/dotnet}"
+export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:/usr/local/dotnet-tools:$HOME/.dotnet/tools:$PATH"
+export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
+
+# ----------------------------------------------------------------------------
+# 0.5 OS prerequisites (curl, unzip, and .NET's ICU dependency).
+# ----------------------------------------------------------------------------
+missing=()
+command -v curl >/dev/null 2>&1 || missing+=(curl)
+command -v unzip >/dev/null 2>&1 || missing+=(unzip)
+if ! ldconfig -p 2>/dev/null | grep -q libicu; then missing+=(libicu-dev); fi
+if [ "${#missing[@]}" -gt 0 ]; then
+    echo ">>> Installing OS prerequisites: ${missing[*]}"
+    if command -v sudo >/dev/null 2>&1; then SUDO=sudo; else SUDO=; fi
+    $SUDO apt-get update -y
+    $SUDO apt-get install -y --no-install-recommends ca-certificates "${missing[@]}"
+fi
 
 # ----------------------------------------------------------------------------
 # 1. .NET 8 SDK (only if the image did not already provide it).
